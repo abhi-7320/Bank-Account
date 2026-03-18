@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .balance-display {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            border-left: 5px solid #667eea;
+        }
+
+        .balance-display p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            color: white;
+        }
+
+        .deposit-btn {
+            background: #4CAF50;
+        }
+
+        .deposit-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .withdraw-btn {
+            background: #f44336;
+        }
+
+        .withdraw-btn:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .check-btn {
+            background: #2196F3;
+        }
+
+        .check-btn:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 5px solid #bee5eb;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .transaction-history {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+        }
+
+        .transaction-history h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .transaction-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .transaction-item {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Bank App</h1>
+
+        <div class="balance-display">
+            <p>Current Balance</p>
+            <div class="balance-amount" id="balanceAmount">₹0.00</div>
+        </div>
+
+        <div class="input-section">
+            <label for="amountInput">Enter Amount:</label>
+            <input 
+                type="number" 
+                id="amountInput" 
+                placeholder="Enter amount" 
+                min="0" 
+                step="0.01"
+            >
+        </div>
+
+        <div class="button-section">
+            <button class="deposit-btn" onclick="deposit()">Deposit</button>
+            <button class="withdraw-btn" onclick="withdraw()">Withdraw</button>
+            <button class="check-btn" onclick="checkBalance()">Check Balance</button>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <div class="transaction-history">
+            <h3>Transaction History</h3>
+            <div class="transaction-list" id="transactionList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize balance from localStorage or set to 0
+        let balance = parseFloat(localStorage.getItem('bankBalance')) || 0;
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // Display initial balance
+        updateBalanceDisplay();
+        displayTransactions();
+
+        function deposit() {
+            const amount = parseFloat(document.getElementById('amountInput').value);
+
+            if (isNaN(amount) || amount <= 0) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+
+            balance += amount;
+            addTransaction('Deposit', amount, balance);
+            saveData();
+            showMessage(`✓ Successfully deposited ₹${amount.toFixed(2)}`, 'success');
+            updateBalanceDisplay();
+            clearInput();
+        }
+
+        function withdraw() {
+            const amount = parseFloat(document.getElementById('amountInput').value);
+
+            if (isNaN(amount) || amount <= 0) {
+                showMessage('Please enter a valid amount', 'error');
+                return;
+            }
+
+            if (amount > balance) {
+                showMessage(`✗ Insufficient balance! Available: ₹${balance.toFixed(2)}`, 'error');
+                return;
+            }
+
+            balance -= amount;
+            addTransaction('Withdrawal', amount, balance);
+            saveData();
+            showMessage(`✓ Successfully withdrawn ₹${amount.toFixed(2)}`, 'success');
+            updateBalanceDisplay();
+            clearInput();
+        }
+
+        function checkBalance() {
+            showMessage(`Your current balance is ₹${balance.toFixed(2)}`, 'info');
+        }
+
+        function updateBalanceDisplay() {
+            document.getElementById('balanceAmount').textContent = '₹' + balance.toFixed(2);
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message show ' + type;
+
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        function clearInput() {
+            document.getElementById('amountInput').value = '';
+        }
+
+        function addTransaction(type, amount, newBalance) {
+            const timestamp = new Date().toLocaleString();
+            transactions.unshift({
+                type: type,
+                amount: amount,
+                balance: newBalance,
+                time: timestamp
+            });
+
+            // Keep only last 10 transactions
+            if (transactions.length > 10) {
+                transactions.pop();
+            }
+
+            displayTransactions();
+        }
+
+        function displayTransactions() {
+            const transactionList = document.getElementById('transactionList');
+            transactionList.innerHTML = '';
+
+            if (transactions.length === 0) {
+                transactionList.innerHTML = '<div class="transaction-item">No transactions yet</div>';
+                return;
+            }
+
+            transactions.forEach(transaction => {
+                const item = document.createElement('div');
+                item.className = 'transaction-item';
+                item.innerHTML = `
+                    <strong>${transaction.type}:</strong> ₹${transaction.amount.toFixed(2)} | 
+                    Balance: ₹${transaction.balance.toFixed(2)} | 
+                    <small>${transaction.time}</small>
+                `;
+                transactionList.appendChild(item);
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('bankBalance', balance);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        // Enable Enter key to deposit
+        document.getElementById('amountInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                deposit();
+            }
+        });
+    </script>
+</body>
+</html>
